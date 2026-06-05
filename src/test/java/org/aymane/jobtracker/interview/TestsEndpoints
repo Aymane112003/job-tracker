@@ -1,0 +1,116 @@
+# ============================================
+# JOB TRACKER - TESTS CURL MODULE INTERVIEW
+# ============================================
+
+# 1. Créer une entreprise
+curl -i -X POST http://localhost:8080/companies \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Capgemini\",\"city\":\"Casablanca\",\"website\":\"https://www.capgemini.com\"}"
+
+
+# 2. Lister les entreprises pour vérifier l'id
+curl -i http://localhost:8080/companies
+
+
+# 3. Créer une offre liée à l'entreprise id = 1
+curl -i -X POST http://localhost:8080/job-offers \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Java Backend Developer\",\"description\":\"Build REST APIs with Spring Boot\",\"technologies\":\"Java, Spring Boot, Hibernate, H2\",\"salary\":45000,\"companyId\":1}"
+
+
+# 4. Lister les offres pour vérifier l'id de l'offre
+curl -i http://localhost:8080/job-offers
+
+
+# 5. Créer une candidature liée à l'offre id = 1
+curl -i -X POST http://localhost:8080/applications \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"2026-06-01\",\"status\":\"ENTRETIEN_RH\",\"notes\":\"HR interview planned\",\"jobOfferId\":1}"
+
+
+# 6. Lister les candidatures pour vérifier l'id
+curl -i http://localhost:8080/applications
+
+
+# 7. Créer un entretien RH lié à la candidature id = 1
+curl -i -X POST http://localhost:8080/interviews \
+  -H "Content-Type: application/json" \
+  -d "{\"interviewDateTime\":\"2026-06-10T10:30:00\",\"type\":\"RH\",\"notes\":\"Premier echange RH\",\"jobApplicationId\":1}"
+
+
+# 8. Créer un entretien technique lié à la candidature id = 1
+curl -i -X POST http://localhost:8080/interviews \
+  -H "Content-Type: application/json" \
+  -d "{\"interviewDateTime\":\"2026-06-12T14:00:00\",\"type\":\"TECHNIQUE\",\"notes\":\"Entretien technique Java Spring Boot\",\"jobApplicationId\":1}"
+
+
+# 9. Lister tous les entretiens
+curl -i http://localhost:8080/interviews
+
+
+# 10. Récupérer un entretien par id
+curl -i http://localhost:8080/interviews/1
+
+
+# 11. Lister les entretiens d'une candidature
+curl -i http://localhost:8080/interviews/application/1
+
+
+# 12. Modifier un entretien
+curl -i -X PUT http://localhost:8080/interviews/1 \
+  -H "Content-Type: application/json" \
+  -d "{\"interviewDateTime\":\"2026-06-11T11:00:00\",\"type\":\"MANAGER\",\"notes\":\"Entretien avec le manager\",\"jobApplicationId\":1}"
+
+
+# 13. Vérifier la modification
+curl -i http://localhost:8080/interviews/1
+
+
+# 14. Tester validation : date manquante
+curl -i -X POST http://localhost:8080/interviews \
+  -H "Content-Type: application/json" \
+  -d "{\"type\":\"RH\",\"notes\":\"Missing date\",\"jobApplicationId\":1}"
+
+
+# 15. Tester validation : type manquant
+curl -i -X POST http://localhost:8080/interviews \
+  -H "Content-Type: application/json" \
+  -d "{\"interviewDateTime\":\"2026-06-10T10:30:00\",\"notes\":\"Missing type\",\"jobApplicationId\":1}"
+
+
+# 16. Tester validation : jobApplicationId manquant
+curl -i -X POST http://localhost:8080/interviews \
+  -H "Content-Type: application/json" \
+  -d "{\"interviewDateTime\":\"2026-06-10T10:30:00\",\"type\":\"RH\",\"notes\":\"Missing application id\"}"
+
+
+# 17. Tester erreur : candidature inexistante
+curl -i -X POST http://localhost:8080/interviews \
+  -H "Content-Type: application/json" \
+  -d "{\"interviewDateTime\":\"2026-06-10T10:30:00\",\"type\":\"RH\",\"notes\":\"Unknown application\",\"jobApplicationId\":999}"
+
+
+# 18. Tester erreur : entretien inexistant
+curl -i http://localhost:8080/interviews/999
+
+
+# 19. Tester erreur : entretiens d'une candidature inexistante
+curl -i http://localhost:8080/interviews/application/999
+
+
+# 20. Tester erreur : modifier un entretien inexistant
+curl -i -X PUT http://localhost:8080/interviews/999 \
+  -H "Content-Type: application/json" \
+  -d "{\"interviewDateTime\":\"2026-06-11T11:00:00\",\"type\":\"MANAGER\",\"notes\":\"Should fail\",\"jobApplicationId\":1}"
+
+
+# 21. Supprimer un entretien
+curl -i -X DELETE http://localhost:8080/interviews/1
+
+
+# 22. Vérifier que l'entretien supprimé n'existe plus
+curl -i http://localhost:8080/interviews/1
+
+
+# 23. Tester suppression d'un entretien inexistant
+curl -i -X DELETE http://localhost:8080/interviews/999
