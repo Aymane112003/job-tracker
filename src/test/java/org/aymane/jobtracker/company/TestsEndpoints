@@ -1,0 +1,209 @@
+# Job Tracker - Tests endpoints Company avec Git Bash / curl
+
+# Prerequis :
+# 1. Lance l'application Spring Boot depuis IntelliJ.
+# 2. Verifie que l'application tourne sur : http://localhost:8080
+# 3. Lance ces commandes depuis Git Bash.
+
+
+# ============================================================
+# 1. LISTER LES ENTREPRISES
+# ============================================================
+
+curl -i http://localhost:8080/companies
+
+# Attendu :
+# HTTP/1.1 200
+# [] si la base est vide
+
+
+# ============================================================
+# 2. CREER UNE ENTREPRISE
+# ============================================================
+
+curl -i -X POST http://localhost:8080/companies \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Capgemini\",\"city\":\"Casablanca\",\"website\":\"https://www.capgemini.com\"}"
+
+# Attendu :
+# HTTP/1.1 201
+# Location: /companies/1
+# Body :
+# {
+#   "id": 1,
+#   "name": "Capgemini",
+#   "city": "Casablanca",
+#   "website": "https://www.capgemini.com"
+# }
+
+
+# ============================================================
+# 3. LISTER LES ENTREPRISES APRES CREATION
+# ============================================================
+
+curl -i http://localhost:8080/companies
+
+# Attendu :
+# HTTP/1.1 200
+# Body avec l'entreprise creee.
+
+
+# ============================================================
+# 4. RECUPERER UNE ENTREPRISE PAR ID
+# ============================================================
+
+curl -i http://localhost:8080/companies/1
+
+# Attendu :
+# HTTP/1.1 200
+# Body :
+# {
+#   "id": 1,
+#   "name": "Capgemini",
+#   "city": "Casablanca",
+#   "website": "https://www.capgemini.com"
+# }
+
+
+# ============================================================
+# 5. MODIFIER UNE ENTREPRISE
+# ============================================================
+
+curl -i -X PUT http://localhost:8080/companies/1 \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Capgemini Maroc\",\"city\":\"Casablanca\",\"website\":\"https://www.capgemini.com\"}"
+
+# Attendu :
+# HTTP/1.1 200
+# Body :
+# {
+#   "id": 1,
+#   "name": "Capgemini Maroc",
+#   "city": "Casablanca",
+#   "website": "https://www.capgemini.com"
+# }
+
+
+# ============================================================
+# 6. VERIFIER LA MODIFICATION
+# ============================================================
+
+curl -i http://localhost:8080/companies/1
+
+# Attendu :
+# HTTP/1.1 200
+# Body avec "name": "Capgemini Maroc"
+
+
+# ============================================================
+# 7. TEST VALIDATION - NOM VIDE
+# ============================================================
+
+curl -i -X POST http://localhost:8080/companies \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"\",\"city\":\"Casablanca\",\"website\":\"https://www.capgemini.com\"}"
+
+# Attendu :
+# HTTP/1.1 400
+# Body contenant :
+# "message": "Validation failed"
+# "field": "name"
+
+
+# ============================================================
+# 8. TEST VALIDATION - NOM TROP COURT
+# ============================================================
+
+curl -i -X POST http://localhost:8080/companies \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"A\",\"city\":\"Casablanca\",\"website\":\"https://www.capgemini.com\"}"
+
+# Attendu :
+# HTTP/1.1 400
+# Body contenant :
+# "field": "name"
+# "message": "Company name must be between 2 and 100 characters"
+
+
+# ============================================================
+# 9. TEST VALIDATION - WEBSITE INVALIDE
+# ============================================================
+
+curl -i -X POST http://localhost:8080/companies \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Capgemini\",\"city\":\"Casablanca\",\"website\":\"invalid-website\"}"
+
+# Attendu :
+# HTTP/1.1 400
+# Body contenant :
+# "field": "website"
+# "message": "Website must be a valid URL"
+
+
+# ============================================================
+# 10. TEST 404 - ENTREPRISE INEXISTANTE
+# ============================================================
+
+curl -i http://localhost:8080/companies/999
+
+# Attendu :
+# HTTP/1.1 404
+# Body :
+# {
+#   "timestamp": "...",
+#   "status": 404,
+#   "error": "Not Found",
+#   "message": "Company not found with id: 999",
+#   "path": "/companies/999",
+#   "errors": []
+# }
+
+
+# ============================================================
+# 11. TEST 404 - UPDATE ENTREPRISE INEXISTANTE
+# ============================================================
+
+curl -i -X PUT http://localhost:8080/companies/999 \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Entreprise Test\",\"city\":\"Rabat\",\"website\":\"https://www.example.com\"}"
+
+# Attendu :
+# HTTP/1.1 404
+# Body contenant :
+# "message": "Company not found with id: 999"
+
+
+# ============================================================
+# 12. SUPPRIMER UNE ENTREPRISE
+# ============================================================
+
+curl -i -X DELETE http://localhost:8080/companies/1
+
+# Attendu :
+# HTTP/1.1 204
+# Pas de body.
+
+
+# ============================================================
+# 13. VERIFIER LA SUPPRESSION
+# ============================================================
+
+curl -i http://localhost:8080/companies/1
+
+# Attendu :
+# HTTP/1.1 404
+# Body contenant :
+# "message": "Company not found with id: 1"
+
+
+# ============================================================
+# 14. TEST 404 - DELETE ENTREPRISE INEXISTANTE
+# ============================================================
+
+curl -i -X DELETE http://localhost:8080/companies/999
+
+# Attendu :
+# HTTP/1.1 404
+# Body contenant :
+# "message": "Company not found with id: 999"
+
