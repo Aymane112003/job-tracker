@@ -1,0 +1,84 @@
+# ============================================
+# JOB TRACKER - TESTS CURL MODULE JOB OFFER
+# ============================================
+
+# 1. Créer une entreprise obligatoire avant de créer une offre
+curl -i -X POST http://localhost:8080/companies \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Capgemini\",\"city\":\"Casablanca\",\"website\":\"https://www.capgemini.com\"}"
+
+
+# 2. Lister les entreprises pour vérifier l'id de l'entreprise créée
+curl -i http://localhost:8080/companies
+
+
+# 3. Créer une offre liée à l'entreprise id = 1
+curl -i -X POST http://localhost:8080/job-offers \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Java Backend Developer\",\"description\":\"Build REST APIs with Spring Boot\",\"technologies\":\"Java, Spring Boot, Hibernate, H2\",\"salary\":45000,\"companyId\":1}"
+
+
+# 4. Lister toutes les offres
+curl -i http://localhost:8080/job-offers
+
+
+# 5. Récupérer une offre par id
+curl -i http://localhost:8080/job-offers/1
+
+
+# 6. Lister les offres d'une entreprise
+curl -i http://localhost:8080/job-offers/company/1
+
+
+# 7. Modifier une offre
+curl -i -X PUT http://localhost:8080/job-offers/1 \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Java Backend Developer Updated\",\"description\":\"Build REST APIs and microservices\",\"technologies\":\"Java, Spring Boot, Docker\",\"salary\":55000,\"companyId\":1}"
+
+
+# 8. Vérifier la modification
+curl -i http://localhost:8080/job-offers/1
+
+
+# 9. Tester validation : titre vide
+curl -i -X POST http://localhost:8080/job-offers \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"\",\"description\":\"Build REST APIs\",\"technologies\":\"Java, Spring Boot\",\"salary\":45000,\"companyId\":1}"
+
+
+# 10. Tester validation : companyId manquant
+curl -i -X POST http://localhost:8080/job-offers \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Java Backend Developer\",\"description\":\"Build REST APIs\",\"technologies\":\"Java, Spring Boot\",\"salary\":45000}"
+
+
+# 11. Tester validation : salaire négatif
+curl -i -X POST http://localhost:8080/job-offers \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Java Backend Developer\",\"description\":\"Build REST APIs\",\"technologies\":\"Java, Spring Boot\",\"salary\":-1000,\"companyId\":1}"
+
+
+# 12. Tester erreur : entreprise inexistante
+curl -i -X POST http://localhost:8080/job-offers \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Java Backend Developer\",\"description\":\"Build REST APIs\",\"technologies\":\"Java, Spring Boot\",\"salary\":45000,\"companyId\":999}"
+
+
+# 13. Tester erreur : offre inexistante
+curl -i http://localhost:8080/job-offers/999
+
+
+# 14. Tester erreur : offres d'une entreprise inexistante
+curl -i http://localhost:8080/job-offers/company/999
+
+
+# 15. Supprimer une offre
+curl -i -X DELETE http://localhost:8080/job-offers/1
+
+
+# 16. Vérifier que l'offre supprimée n'existe plus
+curl -i http://localhost:8080/job-offers/1
+
+
+# 17. Tester suppression d'une offre inexistante
+curl -i -X DELETE http://localhost:8080/job-offers/999
