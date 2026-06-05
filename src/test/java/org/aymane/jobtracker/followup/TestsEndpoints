@@ -1,0 +1,152 @@
+# ============================================
+# JOB TRACKER - TESTS CURL MODULE FOLLOW-UP
+# ============================================
+
+# 1. Creer une entreprise
+curl -i -X POST http://localhost:8080/companies \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Capgemini\",\"city\":\"Casablanca\",\"website\":\"https://www.capgemini.com\"}"
+
+
+# 2. Lister les entreprises pour verifier l'id
+curl -i http://localhost:8080/companies
+
+
+# 3. Creer une offre liee a l'entreprise id = 1
+curl -i -X POST http://localhost:8080/job-offers \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Java Backend Developer\",\"description\":\"Build REST APIs with Spring Boot\",\"technologies\":\"Java, Spring Boot, Hibernate, H2\",\"salary\":45000,\"companyId\":1}"
+
+
+# 4. Lister les offres pour verifier l'id de l'offre
+curl -i http://localhost:8080/job-offers
+
+
+# 5. Creer une candidature liee a l'offre id = 1
+curl -i -X POST http://localhost:8080/applications \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"2026-06-01\",\"status\":\"ENVOYEE\",\"notes\":\"Application sent\",\"jobOfferId\":1}"
+
+
+# 6. Lister les candidatures pour verifier l'id
+curl -i http://localhost:8080/applications
+
+
+# 7. Creer une relance a faire aujourd'hui ou deja due
+# Remplace 2026-06-05 par la date du jour si besoin
+curl -i -X POST http://localhost:8080/follow-ups \
+  -H "Content-Type: application/json" \
+  -d "{\"plannedDate\":\"2026-06-05\",\"notes\":\"Follow recruiter by email\",\"jobApplicationId\":1}"
+
+
+# 8. Creer une relance future
+curl -i -X POST http://localhost:8080/follow-ups \
+  -H "Content-Type: application/json" \
+  -d "{\"plannedDate\":\"2026-06-20\",\"notes\":\"Future follow-up\",\"jobApplicationId\":1}"
+
+
+# 9. Lister toutes les relances
+curl -i http://localhost:8080/follow-ups
+
+
+# 10. Recuperer une relance par id
+curl -i http://localhost:8080/follow-ups/1
+
+
+# 11. Lister les relances d'une candidature
+curl -i http://localhost:8080/follow-ups/application/1
+
+
+# 12. Lister les relances a faire
+# Doit retourner les relances done=false avec plannedDate <= date du jour
+curl -i http://localhost:8080/follow-ups/todo
+
+
+# 13. Modifier une relance
+curl -i -X PUT http://localhost:8080/follow-ups/1 \
+  -H "Content-Type: application/json" \
+  -d "{\"plannedDate\":\"2026-06-06\",\"notes\":\"Updated follow-up notes\",\"jobApplicationId\":1}"
+
+
+# 14. Verifier la modification
+curl -i http://localhost:8080/follow-ups/1
+
+
+# 15. Marquer une relance comme faite
+curl -i -X PATCH http://localhost:8080/follow-ups/1/done \
+  -H "Content-Type: application/json" \
+  -d "{\"done\":true}"
+
+
+# 16. Verifier que la relance est faite
+curl -i http://localhost:8080/follow-ups/1
+
+
+# 17. Verifier les relances a faire apres avoir marque la relance comme faite
+curl -i http://localhost:8080/follow-ups/todo
+
+
+# 18. Remettre une relance comme non faite
+curl -i -X PATCH http://localhost:8080/follow-ups/1/done \
+  -H "Content-Type: application/json" \
+  -d "{\"done\":false}"
+
+
+# 19. Verifier que done=false et doneDate=null
+curl -i http://localhost:8080/follow-ups/1
+
+
+# 20. Tester validation : plannedDate manquant
+curl -i -X POST http://localhost:8080/follow-ups \
+  -H "Content-Type: application/json" \
+  -d "{\"notes\":\"Missing planned date\",\"jobApplicationId\":1}"
+
+
+# 21. Tester validation : jobApplicationId manquant
+curl -i -X POST http://localhost:8080/follow-ups \
+  -H "Content-Type: application/json" \
+  -d "{\"plannedDate\":\"2026-06-08\",\"notes\":\"Missing application id\"}"
+
+
+# 22. Tester validation : done manquant
+curl -i -X PATCH http://localhost:8080/follow-ups/1/done \
+  -H "Content-Type: application/json" \
+  -d "{}"
+
+
+# 23. Tester erreur : candidature inexistante
+curl -i -X POST http://localhost:8080/follow-ups \
+  -H "Content-Type: application/json" \
+  -d "{\"plannedDate\":\"2026-06-08\",\"notes\":\"Unknown application\",\"jobApplicationId\":999}"
+
+
+# 24. Tester erreur : relance inexistante
+curl -i http://localhost:8080/follow-ups/999
+
+
+# 25. Tester erreur : relances d'une candidature inexistante
+curl -i http://localhost:8080/follow-ups/application/999
+
+
+# 26. Tester erreur : modifier une relance inexistante
+curl -i -X PUT http://localhost:8080/follow-ups/999 \
+  -H "Content-Type: application/json" \
+  -d "{\"plannedDate\":\"2026-06-08\",\"notes\":\"Should fail\",\"jobApplicationId\":1}"
+
+
+# 27. Tester erreur : marquer une relance inexistante comme faite
+curl -i -X PATCH http://localhost:8080/follow-ups/999/done \
+  -H "Content-Type: application/json" \
+  -d "{\"done\":true}"
+
+
+# 28. Supprimer une relance
+curl -i -X DELETE http://localhost:8080/follow-ups/1
+
+
+# 29. Verifier que la relance supprimee n'existe plus
+curl -i http://localhost:8080/follow-ups/1
+
+
+# 30. Tester suppression d'une relance inexistante
+curl -i -X DELETE http://localhost:8080/follow-ups/999
