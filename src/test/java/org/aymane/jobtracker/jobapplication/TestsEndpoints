@@ -1,0 +1,134 @@
+# ============================================
+# JOB TRACKER - TESTS CURL MODULE APPLICATION
+# ============================================
+
+# 1. Créer une entreprise
+curl -i -X POST http://localhost:8080/companies \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Capgemini\",\"city\":\"Casablanca\",\"website\":\"https://www.capgemini.com\"}"
+
+
+# 2. Lister les entreprises pour vérifier l'id
+curl -i http://localhost:8080/companies
+
+
+# 3. Créer une offre liée à l'entreprise id = 1
+curl -i -X POST http://localhost:8080/job-offers \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Java Backend Developer\",\"description\":\"Build REST APIs with Spring Boot\",\"technologies\":\"Java, Spring Boot, Hibernate, H2\",\"salary\":45000,\"companyId\":1}"
+
+
+# 4. Lister les offres pour vérifier l'id de l'offre
+curl -i http://localhost:8080/job-offers
+
+
+# 5. Créer une candidature liée à l'offre id = 1
+curl -i -X POST http://localhost:8080/applications \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"2026-06-01\",\"status\":\"ENVOYEE\",\"notes\":\"Applied on company website\",\"jobOfferId\":1}"
+
+
+# 6. Créer une candidature sans date : l'API doit mettre la date du jour automatiquement
+curl -i -X POST http://localhost:8080/applications \
+  -H "Content-Type: application/json" \
+  -d "{\"status\":\"ENVOYEE\",\"notes\":\"Applied today without explicit date\",\"jobOfferId\":1}"
+
+
+# 7. Lister toutes les candidatures
+curl -i http://localhost:8080/applications
+
+
+# 8. Récupérer une candidature par id
+curl -i http://localhost:8080/applications/1
+
+
+# 9. Lister les candidatures par statut ENVOYEE
+curl -i http://localhost:8080/applications/status/ENVOYEE
+
+
+# 10. Modifier complètement une candidature
+curl -i -X PUT http://localhost:8080/applications/1 \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"2026-06-01\",\"status\":\"ENTRETIEN_RH\",\"notes\":\"HR interview planned\",\"jobOfferId\":1}"
+
+
+# 11. Vérifier la modification
+curl -i http://localhost:8080/applications/1
+
+
+# 12. Changer uniquement le statut avec PATCH
+curl -i -X PATCH http://localhost:8080/applications/1/status \
+  -H "Content-Type: application/json" \
+  -d "{\"status\":\"ENTRETIEN_TECH\"}"
+
+
+# 13. Vérifier le changement de statut
+curl -i http://localhost:8080/applications/1
+
+
+# 14. Lister les candidatures par statut ENTRETIEN_TECH
+curl -i http://localhost:8080/applications/status/ENTRETIEN_TECH
+
+
+# 15. Passer la candidature en REFUSEE
+curl -i -X PATCH http://localhost:8080/applications/1/status \
+  -H "Content-Type: application/json" \
+  -d "{\"status\":\"REFUSEE\"}"
+
+
+# 16. Passer la candidature en ACCEPTEE
+curl -i -X PATCH http://localhost:8080/applications/1/status \
+  -H "Content-Type: application/json" \
+  -d "{\"status\":\"ACCEPTEE\"}"
+
+
+# 17. Tester validation : statut manquant
+curl -i -X POST http://localhost:8080/applications \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"2026-06-01\",\"notes\":\"Missing status\",\"jobOfferId\":1}"
+
+
+# 18. Tester validation : jobOfferId manquant
+curl -i -X POST http://localhost:8080/applications \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"2026-06-01\",\"status\":\"ENVOYEE\",\"notes\":\"Missing job offer id\"}"
+
+
+# 19. Tester validation : date future interdite
+curl -i -X POST http://localhost:8080/applications \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"2999-01-01\",\"status\":\"ENVOYEE\",\"notes\":\"Future date should fail\",\"jobOfferId\":1}"
+
+
+# 20. Tester erreur : offre inexistante
+curl -i -X POST http://localhost:8080/applications \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"2026-06-01\",\"status\":\"ENVOYEE\",\"notes\":\"Unknown offer\",\"jobOfferId\":999}"
+
+
+# 21. Tester erreur : candidature inexistante
+curl -i http://localhost:8080/applications/999
+
+
+# 22. Tester erreur : modifier une candidature inexistante
+curl -i -X PUT http://localhost:8080/applications/999 \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"2026-06-01\",\"status\":\"ENTRETIEN_RH\",\"notes\":\"Should fail\",\"jobOfferId\":1}"
+
+
+# 23. Tester erreur : changer le statut d'une candidature inexistante
+curl -i -X PATCH http://localhost:8080/applications/999/status \
+  -H "Content-Type: application/json" \
+  -d "{\"status\":\"ENTRETIEN_RH\"}"
+
+
+# 24. Supprimer une candidature
+curl -i -X DELETE http://localhost:8080/applications/1
+
+
+# 25. Vérifier que la candidature supprimée n'existe plus
+curl -i http://localhost:8080/applications/1
+
+
+# 26. Tester suppression d'une candidature inexistante
+curl -i -X DELETE http://localhost:8080/applications/999
