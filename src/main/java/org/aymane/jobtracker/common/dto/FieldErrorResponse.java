@@ -1,4 +1,4 @@
-package org.aymane.jobtracker.common.exception.dto;
+package org.aymane.jobtracker.common.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
