@@ -8,5 +8,11 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 
     List<JobApplication> findByStatus(ApplicationStatus status);
 
+    List<JobApplication> findByStatusIn(List<ApplicationStatus> statuses);
+
     List<JobApplication> findByJobOfferId(Long jobOfferId);
+
+    long countByStatus(ApplicationStatus status);
+
+    long countByStatusIn(List<ApplicationStatus> statuses);
 }
