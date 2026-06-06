@@ -1,0 +1,34 @@
+# ============================================
+# JOB TRACKER - TESTS CURL GLOBAL ERRORS
+# ============================================
+
+# 1. Tester id invalide dans l'URL
+curl -i http://localhost:8080/companies/abc
+
+
+# 2. Tester JSON mal forme
+curl -i -X POST http://localhost:8080/companies \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Capgemini\",\"city\":\"Casablanca\",\"website\":\"https://www.capgemini.com\""
+
+
+# 3. Tester enum invalide
+curl -i -X POST http://localhost:8080/applications \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"2026-06-01\",\"status\":\"ENVOYE\",\"notes\":\"Invalid enum\",\"jobOfferId\":1}"
+
+
+# 4. Tester date mal formatee
+curl -i -X POST http://localhost:8080/applications \
+  -H "Content-Type: application/json" \
+  -d "{\"applicationDate\":\"06/01/2026\",\"status\":\"ENVOYEE\",\"notes\":\"Invalid date format\",\"jobOfferId\":1}"
+
+
+# 5. Verifier qu'une validation classique fonctionne encore
+curl -i -X POST http://localhost:8080/companies \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"\",\"city\":\"Casablanca\",\"website\":\"https://www.capgemini.com\"}"
+
+
+# 6. Verifier qu'un 404 classique fonctionne encore
+curl -i http://localhost:8080/companies/999
