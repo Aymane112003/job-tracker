@@ -5,11 +5,13 @@ import org.aymane.jobtracker.common.exception.ResourceNotFoundException;
 import org.aymane.jobtracker.company.dto.CompanyRequest;
 import org.aymane.jobtracker.company.dto.CompanyResponse;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Slf4j
 @Service
+@Transactional(readOnly = true)
 public class CompanyService {
 
     private final CompanyRepository companyRepository;
@@ -31,6 +33,7 @@ public class CompanyService {
         return mapToResponse(company);
     }
 
+    @Transactional
     public CompanyResponse createCompany(CompanyRequest request) {
         Company company = new Company();
         company.setName(request.getName());
@@ -44,6 +47,7 @@ public class CompanyService {
         return mapToResponse(createdCompany);
     }
 
+    @Transactional
     public CompanyResponse updateCompany(Long id, CompanyRequest request) {
         Company company = findCompanyById(id);
 
@@ -58,6 +62,7 @@ public class CompanyService {
         return mapToResponse(updatedCompany);
     }
 
+    @Transactional
     public void deleteCompany(Long id) {
         if (!companyRepository.existsById(id)) {
             throw new ResourceNotFoundException("Company not found with id: " + id);
