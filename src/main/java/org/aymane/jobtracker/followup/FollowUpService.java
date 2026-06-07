@@ -9,12 +9,14 @@ import org.aymane.jobtracker.jobapplication.JobApplication;
 import org.aymane.jobtracker.jobapplication.JobApplicationRepository;
 import org.aymane.jobtracker.joboffer.JobOffer;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
 @Service
+@Transactional(readOnly = true)
 public class FollowUpService {
 
     private final FollowUpRepository followUpRepository;
@@ -59,6 +61,7 @@ public class FollowUpService {
                 .toList();
     }
 
+    @Transactional
     public FollowUpResponse createFollowUp(FollowUpRequest request) {
         JobApplication jobApplication = findJobApplicationById(request.getJobApplicationId());
 
@@ -76,6 +79,7 @@ public class FollowUpService {
         return mapToResponse(createdFollowUp);
     }
 
+    @Transactional
     public FollowUpResponse updateFollowUp(Long id, FollowUpRequest request) {
         FollowUp followUp = findFollowUpById(id);
         JobApplication jobApplication = findJobApplicationById(request.getJobApplicationId());
@@ -91,6 +95,7 @@ public class FollowUpService {
         return mapToResponse(updatedFollowUp);
     }
 
+    @Transactional
     public FollowUpResponse updateFollowUpDone(Long id, FollowUpDoneRequest request) {
         FollowUp followUp = findFollowUpById(id);
 
@@ -109,6 +114,7 @@ public class FollowUpService {
         return mapToResponse(updatedFollowUp);
     }
 
+    @Transactional
     public void deleteFollowUp(Long id) {
         if (!followUpRepository.existsById(id)) {
             throw new ResourceNotFoundException("Follow-up not found with id: " + id);

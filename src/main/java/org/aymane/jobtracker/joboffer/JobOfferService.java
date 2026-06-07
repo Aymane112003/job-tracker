@@ -7,11 +7,13 @@ import org.aymane.jobtracker.company.CompanyRepository;
 import org.aymane.jobtracker.joboffer.dto.JobOfferRequest;
 import org.aymane.jobtracker.joboffer.dto.JobOfferResponse;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Slf4j
 @Service
+@Transactional(readOnly = true)
 public class JobOfferService {
 
     private final JobOfferRepository jobOfferRepository;
@@ -46,6 +48,7 @@ public class JobOfferService {
         return mapToResponse(jobOffer);
     }
 
+    @Transactional
     public JobOfferResponse createJobOffer(JobOfferRequest request) {
         Company company = findCompanyById(request.getCompanyId());
 
@@ -63,6 +66,7 @@ public class JobOfferService {
         return mapToResponse(createdJobOffer);
     }
 
+    @Transactional
     public JobOfferResponse updateJobOffer(Long id, JobOfferRequest request) {
         JobOffer jobOffer = findJobOfferById(id);
         Company company = findCompanyById(request.getCompanyId());
@@ -80,6 +84,7 @@ public class JobOfferService {
         return mapToResponse(updatedJobOffer);
     }
 
+    @Transactional
     public void deleteJobOffer(Long id) {
         if (!jobOfferRepository.existsById(id)) {
             throw new ResourceNotFoundException("Job offer not found with id: " + id);

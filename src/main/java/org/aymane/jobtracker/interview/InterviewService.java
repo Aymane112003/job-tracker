@@ -8,11 +8,13 @@ import org.aymane.jobtracker.jobapplication.JobApplication;
 import org.aymane.jobtracker.jobapplication.JobApplicationRepository;
 import org.aymane.jobtracker.joboffer.JobOffer;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Slf4j
 @Service
+@Transactional(readOnly = true)
 public class InterviewService {
 
     private final InterviewRepository interviewRepository;
@@ -50,6 +52,7 @@ public class InterviewService {
                 .toList();
     }
 
+    @Transactional
     public InterviewResponse createInterview(InterviewRequest request) {
         JobApplication jobApplication = findJobApplicationById(request.getJobApplicationId());
 
@@ -66,6 +69,7 @@ public class InterviewService {
         return mapToResponse(createdInterview);
     }
 
+    @Transactional
     public InterviewResponse updateInterview(Long id, InterviewRequest request) {
         Interview interview = findInterviewById(id);
         JobApplication jobApplication = findJobApplicationById(request.getJobApplicationId());
@@ -82,6 +86,7 @@ public class InterviewService {
         return mapToResponse(updatedInterview);
     }
 
+    @Transactional
     public void deleteInterview(Long id) {
         if (!interviewRepository.existsById(id)) {
             throw new ResourceNotFoundException("Interview not found with id: " + id);

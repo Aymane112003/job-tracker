@@ -8,12 +8,14 @@ import org.aymane.jobtracker.jobapplication.dto.JobApplicationStatusUpdateReques
 import org.aymane.jobtracker.joboffer.JobOffer;
 import org.aymane.jobtracker.joboffer.JobOfferRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
 @Service
+@Transactional(readOnly = true)
 public class JobApplicationService {
 
     private final JobApplicationRepository jobApplicationRepository;
@@ -47,6 +49,7 @@ public class JobApplicationService {
                 .toList();
     }
 
+    @Transactional
     public JobApplicationResponse createApplication(JobApplicationRequest request) {
         JobOffer jobOffer = findJobOfferById(request.getJobOfferId());
 
@@ -63,6 +66,7 @@ public class JobApplicationService {
         return mapToResponse(createdApplication);
     }
 
+    @Transactional
     public JobApplicationResponse updateApplication(Long id, JobApplicationRequest request) {
         JobApplication application = findApplicationById(id);
         JobOffer jobOffer = findJobOfferById(request.getJobOfferId());
@@ -79,6 +83,7 @@ public class JobApplicationService {
         return mapToResponse(updatedApplication);
     }
 
+    @Transactional
     public JobApplicationResponse updateApplicationStatus(
             Long id,
             JobApplicationStatusUpdateRequest request
@@ -94,6 +99,7 @@ public class JobApplicationService {
         return mapToResponse(updatedApplication);
     }
 
+    @Transactional
     public void deleteApplication(Long id) {
         if (!jobApplicationRepository.existsById(id)) {
             throw new ResourceNotFoundException("Job application not found with id: " + id);
