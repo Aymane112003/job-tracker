@@ -6,7 +6,6 @@ import org.aymane.jobtracker.company.CompanyService;
 import org.aymane.jobtracker.company.dto.CompanyRequest;
 import org.aymane.jobtracker.jobapplication.JobApplicationController;
 import org.aymane.jobtracker.jobapplication.JobApplicationService;
-import org.aymane.jobtracker.jobapplication.dto.JobApplicationRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
